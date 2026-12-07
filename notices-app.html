@@ -2259,7 +2259,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-07-b';
+const ENTREPOT_VERSION = '2026-12-07-c';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
@@ -2786,6 +2786,8 @@ const ENTREPOT_VERSION = '2026-12-07-b';
     const bBleu = document.querySelector('#pp-f-transp button.dsv');
     if (bBleu) { bBleu.dataset.t = selIts ? 'SCH' : 'DSV'; bBleu.textContent = selIts ? 'Schenker' : 'DSV'; }
     if ((selIts && FEN.t === 'DSV') || (!selIts && FEN.t === 'SCH')) FEN.t = '';
+    // Intersport : le transporteur choisi à la décision (lettre déjà dans la feuille) est proposé d'office, une fois
+    if (selIts && !FEN.t && !FEN.preChoix) { const ts = [...new Set(FEN.candidats.filter(i => FEN.cochees.has(i.cle)).map(i => i.transporteur).filter(Boolean))]; if (ts.length === 1) FEN.t = ts[0]; FEN.preChoix = true; }
     const verrou = (FEN.colis && FEN.colis !== 'nouveau') ? (FEN.existants[FEN.colis] || {}).t : '';
     if (verrou) FEN.t = verrou;
     document.querySelectorAll('#pp-f-transp button').forEach(b => { b.classList.toggle('on', b.dataset.t === FEN.t); b.disabled = !!verrou && b.dataset.t !== verrou; });
