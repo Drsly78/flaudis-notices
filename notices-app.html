@@ -147,7 +147,7 @@
   #sec-prepa .dept{width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,var(--orange),#FF7A35);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:1px;flex:0 0 auto;}
   #sec-prepa .dept.colis{background:var(--pp-ok);font-size:20px;font-family:'DM Sans',sans-serif;}
   #sec-prepa .g-titre{flex:1;min-width:0;}
-  #sec-prepa .g-titre b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:26px;letter-spacing:1.3px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #sec-prepa .g-titre b{display:block;font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:26px;letter-spacing:1.3px;line-height:1.08;overflow-wrap:anywhere;}
   #sec-prepa .g-titre b .dp{color:var(--orange);}
   #sec-prepa .g-titre > span{color:var(--muted);font-size:12.5px;}
   #sec-prepa .g-badge{font-size:12px;font-weight:700;color:#60a5fa;background:var(--pp-dsv-bg);border:1px solid rgba(59,130,246,.3);padding:4px 9px;border-radius:20px;white-space:nowrap;}
@@ -193,7 +193,9 @@
   #sec-prepa .c-entete a.usv{display:inline-block;width:auto;max-width:100%;flex:0 0 auto;}
   #sec-prepa .c-entete .e-ref{max-width:100%;}
   #sec-prepa .c-entete .usv{font-size:15.5px;}
-  #sec-prepa .c-entete .e-ref{font-family:var(--pp-mono);font-size:13.5px;font-weight:700;color:#60a5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #sec-prepa .c-entete .e-ref{font-family:var(--pp-mono);font-size:13.5px;font-weight:700;color:#60a5fa;line-height:1.3;overflow-wrap:anywhere;}
+  #sec-prepa .c-entete .e-l{align-items:flex-start;}
+  #sec-prepa .c-entete .e-l:first-child{align-items:center;}
   #sec-prepa .c-entete .e-ok{color:var(--pp-ok);background:var(--pp-ok-bg);font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:8px;white-space:nowrap;}
   #sec-prepa .c-corps{display:none;border-top:1px solid var(--border);}
   #sec-prepa .carte.ouverte .c-corps{display:block;}
@@ -284,7 +286,8 @@
   #sec-prepa .groupe.its .dept{background:linear-gradient(135deg,#7c3aed,#a855f7);}
   #sec-prepa .carte.its{border-color:rgba(168,85,247,.45);}
   #sec-prepa .carte.its .usv{color:#c084fc;}
-  #sec-prepa .tag-its{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#fff;background:#7c3aed;border-radius:6px;padding:3px 7px;white-space:nowrap;}
+  #sec-prepa .tag-its{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#fff;background:#7c3aed;border-radius:6px;padding:2px 7px;white-space:nowrap;vertical-align:1px;}
+  #sec-prepa .carte.its.prepare{border-color:var(--pp-ok-line);}
   #sec-prepa .statut-att{display:inline-flex;align-items:center;gap:6px;color:#eab308;font-weight:700;font-size:13px;flex-wrap:wrap;}
   #sec-prepa .c-entete .e-att{flex:0 0 auto;margin-left:auto;}
   #sec-prepa .e-att{font-size:11px;font-weight:800;color:#1a1a1a;background:#facc15;border-radius:6px;padding:2px 7px;white-space:nowrap;}
@@ -431,6 +434,10 @@
     #sec-prepa .c-date .rl{display:none;}
     #sec-prepa .t-grille{grid-template-columns:1fr 1fr;}
     #sec-prepa .g-act{width:100%;}
+    /* Titre du magasin / du colis sur toute la largeur ; les boutons transporteur passent dessous, côte à côte */
+    #sec-prepa .g-titre{flex:1 1 calc(100% - 60px);}
+    #sec-prepa .g-titre b{font-size:24px;}
+    #sec-prepa .pill-t{flex:1;text-align:center;padding:10px 8px;font-size:13px;}
     #sec-prepa .b-prep{flex:1;}
     #sec-prepa .voile{padding:0;align-items:flex-end;}
     #sec-prepa .fen{border-radius:18px 18px 0 0;max-height:92vh;}
@@ -2265,7 +2272,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-07-d';
+const ENTREPOT_VERSION = '2026-12-07-e';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
@@ -2505,7 +2512,7 @@ const ENTREPOT_VERSION = '2026-12-07-d';
   };
   const titreVille = it => '<span class="dp">' + esc(deptTxt(it)) + '</span> ' + esc(villeSeule(it));
   // Lettre écrite en colonne B selon le transporteur du colis (lue par l'import des trackings)
-  const LETTRE_T = { GLS: 'G', DSV: 'D', SCH: 'S' };   // SCH = Schenker (Intersport)
+  const LETTRE_T = { GLS: 'G', DSV: 'D' };
   function chipX(it) {
     if (it.x) return '<span class="chip-x ok" title="Lettre présente en colonne B : sera lue à l\u2019import des trackings">✍️ ' + esc(it.marque || 'x') + ' écrit</span>';
     if (it.b_autre) return '<span class="chip-x autre" title="Colonne B de SYSTEME U">B : ' + esc(it.b_autre) + '</span>';
@@ -2539,10 +2546,9 @@ const ENTREPOT_VERSION = '2026-12-07-d';
       grouper(v, it => it.colis ? 'C' + it.colis : 'M' + magKey(it)).forEach(g => {
         const a = g.items[0];
         if (a.colis) {
-          html += '<section class="groupe' + (a.its ? ' its' : '') + '"><div class="g-tete"><span class="dept colis">📦</span>' + (a.its ? '<span class="tag-its">INTERSPORT</span>' : '') +
-            '<div class="g-titre"><b>Colis ' + a.colis + ' · ' + titreVille(a) + '</b><span>' + nomMag(a) + ' · ' + g.items.length + ' dossier' + (g.items.length > 1 ? 's' : '') + '</span></div>' +
-            (a.its ? '<button class="pill-t dsv' + (a.transporteur === 'SCH' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="SCH">Schenker</button>'
-                   : '<button class="pill-t dsv' + (a.transporteur === 'DSV' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="DSV">DSV</button>') +
+          html += '<section class="groupe' + (a.its ? ' its' : '') + '"><div class="g-tete"><span class="dept colis">📦</span>' +
+            '<div class="g-titre"><b>Colis ' + a.colis + ' · ' + titreVille(a) + '</b><span>' + (a.its ? '<span class="tag-its">INTERSPORT</span>' : nomMag(a)) + ' · ' + g.items.length + (a.its ? ' produit' : ' dossier') + (g.items.length > 1 ? 's' : '') + '</span></div>' +
+            '<button class="pill-t dsv' + (a.transporteur === 'DSV' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="DSV">DSV</button>' +
             '<button class="pill-t gls' + (a.transporteur === 'GLS' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="GLS">GLS</button>' +
             '</div><div class="cartes">' + g.items.map(carte).join('') + '</div></section>';
         } else {
@@ -2561,8 +2567,8 @@ const ENTREPOT_VERSION = '2026-12-07-d';
         const sousTitre = a.its
           ? g.items.length + ' produit' + (g.items.length > 1 ? 's' : '') + (numsIts.length === 1 && g.items.every(i => i.numero) ? ' · 1 dossier ' + esc(numsIts[0]) : numsIts.length > 1 ? ' · ' + numsIts.length + ' dossiers' : '')
           : g.items.length + ' dossier' + (g.items.length > 1 ? 's' : '');
-        html += '<section class="groupe' + (a.its ? ' its' : '') + '"><div class="g-tete">' + (a.its ? '<span class="tag-its">INTERSPORT</span>' : '') +
-          '<div class="g-titre"><b>' + titreVille(a) + '</b><span>' + (a.mag_multi ? '⚠️ ' : '') + nomMag(a) + ' · ' + sousTitre + '</span></div>' +
+        html += '<section class="groupe' + (a.its ? ' its' : '') + '"><div class="g-tete">' +
+          '<div class="g-titre"><b>' + titreVille(a) + '</b><span>' + (a.its ? '<span class="tag-its">INTERSPORT</span>' : (a.mag_multi ? '⚠️ ' : '') + nomMag(a)) + ' · ' + sousTitre + '</span></div>' +
           (aFaire && ouverts.length ? '<span class="g-badge attente">📦 Colis ' + ouverts.join(', ') + ' prêt, pas encore expédié</span>' : '') +
           (aFaire >= 2 ? '<span class="g-badge">' + aFaire + (a.its ? ' produits' : ' dossiers') + ' → 1 colis possible</span><button class="g-act" data-groupe="' + esc(g.k) + '">📦 Préparer ensemble</button>' : '') +
           '</div><div class="cartes">' + g.items.map(carte).join('') + '</div></section>';
@@ -2792,11 +2798,8 @@ const ENTREPOT_VERSION = '2026-12-07-d';
   function majFen() {
     const n = FEN.cochees.size;
     $('pp-f-nb').textContent = '— ' + n + ' sélectionné' + (n > 1 ? 's' : '');
-    // 🔵 Intersport : Schenker ou GLS (le bouton bleu devient « Schenker ») ; Système U : DSV ou GLS
+    // Intersport : mêmes transporteurs que Système U (DSV ou GLS) depuis déc. 2026
     const selIts = [...FEN.cochees].some(c => /^ITS:/.test(String(c)));
-    const bBleu = document.querySelector('#pp-f-transp button.dsv');
-    if (bBleu) { bBleu.dataset.t = selIts ? 'SCH' : 'DSV'; bBleu.textContent = selIts ? 'Schenker' : 'DSV'; }
-    if ((selIts && FEN.t === 'DSV') || (!selIts && FEN.t === 'SCH')) FEN.t = '';
     // Intersport : le transporteur choisi à la décision (lettre déjà dans la feuille) est proposé d'office, une fois
     if (selIts && !FEN.t && !FEN.preChoix) { const ts = [...new Set(FEN.candidats.filter(i => FEN.cochees.has(i.cle)).map(i => i.transporteur).filter(Boolean))]; if (ts.length === 1) FEN.t = ts[0]; FEN.preChoix = true; }
     const verrou = (FEN.colis && FEN.colis !== 'nouveau') ? (FEN.existants[FEN.colis] || {}).t : '';
@@ -2899,7 +2902,7 @@ const ENTREPOT_VERSION = '2026-12-07-d';
       return;
     }
     if (!FEN.t) {
-      $('pp-f-aide-t').textContent = [...FEN.cochees].some(c => /^ITS:/.test(String(c))) ? '⚠️ Choisis Schenker ou GLS avant de valider.' : '⚠️ Choisis DSV ou GLS avant de valider.'; $('pp-f-aide-t').className = 'f-aide err';
+      $('pp-f-aide-t').textContent = '⚠️ Choisis DSV ou GLS avant de valider.'; $('pp-f-aide-t').className = 'f-aide err';
       const tc = $('pp-f-transp'); tc.classList.remove('manque'); void tc.offsetWidth; tc.classList.add('manque');
       return;
     }
@@ -3078,7 +3081,7 @@ const ENTREPOT_VERSION = '2026-12-07-d';
     if (!cibles.length) return;
     const ok = await confirmer('Écrire les lettres ?', cibles.length + ' dossier' + (cibles.length > 1 ? 's' : '') + ' préparé' + (cibles.length > 1 ? 's' : '') + (cibles.some(i => i.its) ? ' · SYSTEME U et INTERSPORT' : ' · colonne B de SYSTEME U'),
       '<div class="conf-liste">' + cibles.map(ligneConf).join('') + '</div>' +
-      '<div class="conf-note">La lettre du transporteur (G = GLS, D = DSV, S = Schenker pour Intersport) sera écrite en face de chacun de ces dossiers : ils seront pris en compte au prochain import des trackings.<br>Tant qu’un colis n’est pas expédié, tu peux encore y ajouter des dossiers : il suffira de réécrire les x pour les nouveaux.</div>',
+      '<div class="conf-note">La lettre du transporteur (G = GLS, D = DSV) sera écrite en face de chacun de ces dossiers : ils seront pris en compte au prochain import des trackings.<br>Tant qu’un colis n’est pas expédié, tu peux encore y ajouter des dossiers : il suffira de réécrire les x pour les nouveaux.</div>',
       '✍️ Écrire ' + cibles.length + ' lettre' + (cibles.length > 1 ? 's' : ''));
     if (!ok) return;
     const b = $('pp-ecrire-x'); b.disabled = true;
