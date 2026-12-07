@@ -276,7 +276,7 @@
   #sec-prepa .b-notice.absente{color:var(--pp-faint);border-style:dashed;cursor:default;}
   #sec-prepa .statut-ok{display:inline-flex;align-items:center;gap:8px;color:var(--pp-ok);font-weight:700;font-size:13.5px;flex-wrap:wrap;}
   #sec-prepa .statut-ok .t{font-weight:800;font-size:12px;letter-spacing:.5px;padding:3px 8px;border-radius:6px;color:#fff;}
-  #sec-prepa .statut-ok .t.DSV{background:var(--pp-dsv);}
+  #sec-prepa .statut-ok .t.DSV,#sec-prepa .statut-ok .t.SCH{background:var(--pp-dsv);}
   #sec-prepa .statut-ok .t.GLS{background:var(--pp-gls);color:#1a1a1a;}
   #sec-prepa .carte.en-attente{border-color:#eab308;}
   #sec-prepa .statut-att{display:inline-flex;align-items:center;gap:6px;color:#eab308;font-weight:700;font-size:13px;flex-wrap:wrap;}
@@ -2259,7 +2259,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-07-a';
+const ENTREPOT_VERSION = '2026-12-07-b';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
@@ -2499,7 +2499,7 @@ const ENTREPOT_VERSION = '2026-12-07-a';
   };
   const titreVille = it => '<span class="dp">' + esc(deptTxt(it)) + '</span> ' + esc(villeSeule(it));
   // Lettre écrite en colonne B selon le transporteur du colis (lue par l'import des trackings)
-  const LETTRE_T = { GLS: 'G', DSV: 'D' };
+  const LETTRE_T = { GLS: 'G', DSV: 'D', SCH: 'S' };   // SCH = Schenker (Intersport)
   function chipX(it) {
     if (it.x) return '<span class="chip-x ok" title="Lettre présente en colonne B : sera lue à l\u2019import des trackings">✍️ ' + esc(it.marque || 'x') + ' écrit</span>';
     if (it.b_autre) return '<span class="chip-x autre" title="Colonne B de SYSTEME U">B : ' + esc(it.b_autre) + '</span>';
@@ -2535,7 +2535,8 @@ const ENTREPOT_VERSION = '2026-12-07-a';
         if (a.colis) {
           html += '<section class="groupe"><div class="g-tete"><span class="dept colis">📦</span>' +
             '<div class="g-titre"><b>Colis ' + a.colis + ' · ' + titreVille(a) + '</b><span>' + nomMag(a) + ' · ' + g.items.length + ' dossier' + (g.items.length > 1 ? 's' : '') + '</span></div>' +
-            '<button class="pill-t dsv' + (a.transporteur === 'DSV' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="DSV">DSV</button>' +
+            (a.its ? '<button class="pill-t dsv' + (a.transporteur === 'SCH' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="SCH">Schenker</button>'
+                   : '<button class="pill-t dsv' + (a.transporteur === 'DSV' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="DSV">DSV</button>') +
             '<button class="pill-t gls' + (a.transporteur === 'GLS' ? ' on' : '') + '" data-colis="' + a.colis + '" data-t="GLS">GLS</button>' +
             '</div><div class="cartes">' + g.items.map(carte).join('') + '</div></section>';
         } else {
@@ -2780,6 +2781,11 @@ const ENTREPOT_VERSION = '2026-12-07-a';
   function majFen() {
     const n = FEN.cochees.size;
     $('pp-f-nb').textContent = '— ' + n + ' sélectionné' + (n > 1 ? 's' : '');
+    // 🔵 Intersport : Schenker ou GLS (le bouton bleu devient « Schenker ») ; Système U : DSV ou GLS
+    const selIts = [...FEN.cochees].some(c => /^ITS:/.test(String(c)));
+    const bBleu = document.querySelector('#pp-f-transp button.dsv');
+    if (bBleu) { bBleu.dataset.t = selIts ? 'SCH' : 'DSV'; bBleu.textContent = selIts ? 'Schenker' : 'DSV'; }
+    if ((selIts && FEN.t === 'DSV') || (!selIts && FEN.t === 'SCH')) FEN.t = '';
     const verrou = (FEN.colis && FEN.colis !== 'nouveau') ? (FEN.existants[FEN.colis] || {}).t : '';
     if (verrou) FEN.t = verrou;
     document.querySelectorAll('#pp-f-transp button').forEach(b => { b.classList.toggle('on', b.dataset.t === FEN.t); b.disabled = !!verrou && b.dataset.t !== verrou; });
@@ -2880,7 +2886,7 @@ const ENTREPOT_VERSION = '2026-12-07-a';
       return;
     }
     if (!FEN.t) {
-      $('pp-f-aide-t').textContent = '⚠️ Choisis DSV ou GLS avant de valider.'; $('pp-f-aide-t').className = 'f-aide err';
+      $('pp-f-aide-t').textContent = [...FEN.cochees].some(c => /^ITS:/.test(String(c))) ? '⚠️ Choisis Schenker ou GLS avant de valider.' : '⚠️ Choisis DSV ou GLS avant de valider.'; $('pp-f-aide-t').className = 'f-aide err';
       const tc = $('pp-f-transp'); tc.classList.remove('manque'); void tc.offsetWidth; tc.classList.add('manque');
       return;
     }
@@ -3057,9 +3063,9 @@ const ENTREPOT_VERSION = '2026-12-07-a';
   $('pp-ecrire-x').onclick = async () => {
     const cibles = ITEMS.filter(i => i.prepare && !i.x && !i.b_autre);
     if (!cibles.length) return;
-    const ok = await confirmer('Écrire les lettres ?', cibles.length + ' dossier' + (cibles.length > 1 ? 's' : '') + ' préparé' + (cibles.length > 1 ? 's' : '') + ' · colonne B de SYSTEME U',
+    const ok = await confirmer('Écrire les lettres ?', cibles.length + ' dossier' + (cibles.length > 1 ? 's' : '') + ' préparé' + (cibles.length > 1 ? 's' : '') + (cibles.some(i => i.its) ? ' · SYSTEME U et INTERSPORT' : ' · colonne B de SYSTEME U'),
       '<div class="conf-liste">' + cibles.map(ligneConf).join('') + '</div>' +
-      '<div class="conf-note">La lettre du transporteur (G = GLS, D = DSV) sera écrite en face de chacun de ces USV : ils seront pris en compte au prochain import des trackings.<br>Tant qu’un colis n’est pas expédié, tu peux encore y ajouter des dossiers : il suffira de réécrire les x pour les nouveaux.</div>',
+      '<div class="conf-note">La lettre du transporteur (G = GLS, D = DSV, S = Schenker pour Intersport) sera écrite en face de chacun de ces dossiers : ils seront pris en compte au prochain import des trackings.<br>Tant qu’un colis n’est pas expédié, tu peux encore y ajouter des dossiers : il suffira de réécrire les x pour les nouveaux.</div>',
       '✍️ Écrire ' + cibles.length + ' lettre' + (cibles.length > 1 ? 's' : ''));
     if (!ok) return;
     const b = $('pp-ecrire-x'); b.disabled = true;
@@ -3077,23 +3083,21 @@ const ENTREPOT_VERSION = '2026-12-07-a';
     const tous = visibles();
     const v = tous.filter(i => !i.x && !i.attente);   // x déjà écrit = le colis part ; en attente de pièce = pas à préparer
     const avecX = tous.filter(i => i.x).length;
-    // 🔵 Lignes Intersport à préparer (remplacement accessoire / retour en l'état, sans couleur) : écrites à la suite
-    let its = [];
-    try { its = (await api('its-entrepot', {})).its || []; } catch (err) { if (err.message === 'code') return; toast('⚠️ Intersport non lu : ' + err.message, 4000); }
+    // 🔵 Les dossiers Intersport font partie de la liste : ils sont écrits à la suite des Système U
+    const its = v.filter(i => i.its);
     if (!v.length && !its.length && tous.some(i => i.attente && !i.x)) { toast('Les dossiers en attente de pièce ne vont pas dans « Pour SAV Entrepôt ».', 4000); return; }
     if (!v.length && !its.length) { toast(avecX ? 'Tous les dossiers affichés ont déjà leur x : rien à remettre dans « Pour SAV Entrepôt ».' : 'Rien à écrire avec ce filtre.', 4000); return; }
     const lib = FILTRE === 'afaire' ? 'à préparer' : FILTRE === 'prepares' ? 'préparés' : 'en cours';
-    const ligneIts = c => '<div><b>INTERSPORT</b> · ' + esc(c.magasin) + ' · ' + esc(c.ref) + ' · ' + esc(c.type === 'retour' ? 'Retour en l’état' : (c.pieces || 'Remplacement accessoire')) + '</div>';
-    const ok = await confirmer('Remplir « Pour SAV Entrepôt » ?', v.length + ' dossier' + (v.length > 1 ? 's' : '') + ' ' + lib + ($('pp-recherche').value.trim() ? ' (recherche en cours)' : '') + (its.length ? ' + ' + its.length + ' Intersport' : ''),
-      '<div class="conf-liste">' + v.map(ligneConf).join('') + its.map(ligneIts).join('') + '</div>' +
-      (its.length ? '<div class="conf-note">🔵 ' + its.length + ' ligne' + (its.length > 1 ? 's' : '') + ' Intersport (remplacement accessoire / retour en l’état, sans couleur dans la feuille INTERSPORT) ' + (its.length > 1 ? 'sont écrites' : 'est écrite') + ' à la suite des Système U.</div>' : '') +
+    const ok = await confirmer('Remplir « Pour SAV Entrepôt » ?', v.length + ' dossier' + (v.length > 1 ? 's' : '') + ' ' + lib + ($('pp-recherche').value.trim() ? ' (recherche en cours)' : '') + (its.length ? ' dont ' + its.length + ' Intersport' : ''),
+      '<div class="conf-liste">' + v.map(ligneConf).join('') + '</div>' +
+      (its.length ? '<div class="conf-note">🔵 ' + its.length + ' ligne' + (its.length > 1 ? 's' : '') + ' Intersport Intersport ' + (its.length > 1 ? 'sont écrites' : 'est écrite') + ' à la suite des Système U, après quelques lignes vides.</div>' : '') +
       (avecX ? '<div class="conf-note">✍️ ' + avecX + ' dossier' + (avecX > 1 ? 's' : '') + ' avec leur x déjà écrit ne ' + (avecX > 1 ? 'sont' : 'est') + ' pas repris.</div>' : '') +
       '<div class="conf-note">Le tableau de l’onglet « Pour SAV Entrepôt » est vidé puis rempli avec ces dossiers, dans cet ordre (par département), avec ses 8 colonnes habituelles. Les entêtes et la mise en forme ne bougent pas.</div>',
       '📋 Remplir l’onglet');
     if (!ok) return;
     const b = $('pp-export'); b.disabled = true;
     try {
-      const d = await api('remplir-entrepot', { cles: v.map(i => i.cle) });
+      const d = await api('remplir-entrepot', { cles: v.map(i => i.cle), its: 'cles' });
       toast('📋 « Pour SAV Entrepôt » rempli : ' + d.ecrites + ' ligne' + (d.ecrites > 1 ? 's' : '') + (d.ecrites_its ? ' (dont ' + d.ecrites_its + ' Intersport)' : ''), 3500);
     } catch (err) { if (err.message !== 'code') toast('⚠️ ' + err.message, 5000); }
     finally { b.disabled = false; }
