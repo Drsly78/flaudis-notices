@@ -515,7 +515,7 @@
   </div>
   <div id="smp-web" style="display:none;background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:12px;padding:12px 14px;margin-bottom:12px">
     <div style="font-size:13px;font-weight:700;margin-bottom:3px">🌐 Page web des samples</div>
-    <div style="font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:9px">Tous les samples avec leurs infos et leurs photos, à jour à chaque ouverture. Lecture seule. Toute personne qui a ce lien peut la voir, sans l'app.</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:9px">Tous les samples avec leurs infos et leurs photos, à jour à chaque ouverture. Toute personne qui a ce lien peut la voir sans l'app et laisser une note sur un produit (rien d'autre n'est modifiable) ; les notes arrivent ici, dans l'onglet Info du sample.</div>
     <input id="smp-web-lien" readonly onclick="this.select()" style="width:100%;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:monospace;margin-bottom:9px"/>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <a id="smp-web-ouvrir" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px;border-radius:9px;background:var(--orange);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap">Ouvrir</a>
@@ -1846,6 +1846,11 @@ window.smpCreer = function() {
 const SMP_OUVERTS = {};
 function smpLocLabel(d) { return locLabel(d || {}); }
 // 🌐 Page web des samples : le serveur donne le lien (il contient un jeton secret) à l'app connectée
+window.smpNoteWebSupprimer = function(btn) {
+  const id = btn.dataset.k.slice(SMP_PREFIX.length), n = btn.dataset.n;
+  if (!n || !confirm('Supprimer cette note laissée sur la page web ?')) return;
+  db.ref('samples/' + id + '/notes_web/' + n).remove().catch(fbErr);
+};
 window.smpPageWeb = async function() {
   const zone = document.getElementById('smp-web'), b = document.getElementById('smp-web-btn');
   if (zone.style.display !== 'none') { zone.style.display = 'none'; return; }
@@ -1897,6 +1902,8 @@ function renderSamples() {
   }
   zone.innerHTML = liste.map(({ id, d, n }, i) => {
     const key = 'smp-' + id, ls = smpLocLabel(d), qte = parseInt(d.qte) || 0, nbPh = Object.keys(d.photos || {}).length;
+    // 💬 notes laissées par les visiteurs de la page web des samples
+    const notesWeb = Object.keys(d.notes_web || {}).map(k => Object.assign({ id: k }, d.notes_web[k])).filter(n => n && n.texte).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const ong = onglets[key] || 'loc';
     return '<div class="notice-card" style="animation-delay:' + Math.min(i * 30, 300) + 'ms" id="card-' + key + '">' +
       '<div class="notice-main" onclick="togglePanel(\'' + key + '\')">' +
@@ -1908,6 +1915,7 @@ function renderSamples() {
           '<span class="mini-badge" style="background:rgba(14,165,233,0.18);color:#7dd3fc;border:1px solid rgba(14,165,233,0.35)">🏷 ×' + qte + '</span>' +
           (d.note ? '<span class="mini-badge" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3)" title="' + escB(d.note) + '">📝</span>' : '') +
           (nbPh ? '<span class="mini-badge" style="background:rgba(167,139,250,0.15);color:#c4b5fd;border:1px solid rgba(167,139,250,0.35)">📷 ' + nbPh + '</span>' : '') +
+          (notesWeb.length ? '<span class="mini-badge" style="background:var(--orange);color:#fff;border:1px solid var(--orange)" title="Notes laissées sur la page web">💬 ' + notesWeb.length + '</span>' : '') +
         '</div>' +
         (n ? '<a href="' + escB(n.githubUrl) + '" target="_blank" onclick="event.stopPropagation()" style="background:var(--orange);color:white;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;text-decoration:none;flex-shrink:0">Notice</a>' : '') +
       '</div>' +
@@ -1937,6 +1945,15 @@ function renderSamples() {
             '<div class="stock-label" style="margin-bottom:8px">Note</div>' +
             '<textarea id="smp-n-' + key + '" rows="3" style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:\'DM Sans\',sans-serif;font-size:13px;padding:10px;outline:none;resize:vertical">' + escB(d.note || '') + '</textarea>' +
             '<button class="save-btn orange" style="margin-top:8px" data-k="' + key + '" onclick="smpSaveNote(this)">💾 Enregistrer la note</button>' +
+          '</div>' +
+          '<div style="background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:10px;padding:14px;margin-bottom:14px">' +
+            '<div class="stock-label" style="margin-bottom:8px">💬 Notes laissées sur la page web' + (notesWeb.length ? ' (' + notesWeb.length + ')' : '') + '</div>' +
+            (notesWeb.length ? notesWeb.map(n =>
+              '<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 10px;margin-bottom:7px">' +
+                '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:11px;color:var(--muted);margin-bottom:3px"><span><b style="color:var(--text)">' + escB(n.auteur || 'Visiteur') + '</b> · ' + (n.ts ? new Date(n.ts).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + '</span>' +
+                '<button data-k="' + key + '" data-n="' + escB(n.id) + '" onclick="smpNoteWebSupprimer(this)" title="Supprimer cette note" style="background:none;border:none;color:#f87171;font-size:13px;cursor:pointer;padding:0 2px">🗑</button></div>' +
+                '<div style="font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere">' + escB(n.texte) + '</div></div>').join('')
+              : '<div style="font-size:12px;color:var(--muted)">Aucune pour l’instant. Les personnes qui ont le lien de la page web peuvent en laisser une sur chaque produit.</div>') +
           '</div>' +
           '<div style="text-align:center;padding-top:6px;border-top:1px dashed var(--border)"><button data-k="' + key + '" data-ref="' + escB(d.ref) + '" onclick="smpSupprimer(this)" style="background:none;border:none;color:#f87171;opacity:.75;font-size:12px;text-decoration:underline dotted;cursor:pointer;font-family:\'DM Sans\',sans-serif;margin-top:6px">🗑 Supprimer ce sample…</button></div>' +
         '</div>' +
@@ -2316,7 +2333,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-09-b';
+const ENTREPOT_VERSION = '2026-12-09-c';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
