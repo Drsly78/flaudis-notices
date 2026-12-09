@@ -33,7 +33,7 @@
   .notice-main > .notice-icon{grid-area:ic;align-self:start;}
   .notice-main > .notice-info{grid-area:info;}
   .notice-main > .card-badges{grid-area:badges;}
-  .notice-main > :last-child{grid-area:fin;justify-self:end;align-self:center;}
+  .notice-main > a:last-child,.notice-main > span:last-child{grid-area:fin;justify-self:end;align-self:center;}
   .notice-main:hover{background:var(--surface2);}
   .notice-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--orange),#FF7A35);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
   .notice-info{flex:1;min-width:0;}
@@ -508,7 +508,20 @@
 <div id="samples-panel" style="display:none;padding:12px 16px 40px">
   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
     <div><div style="font-size:14px;font-weight:700;color:var(--orange)">🏷 Samples</div><div style="font-size:11px;color:var(--muted)">Produits gardés pour l'exposition</div></div>
-    <button id="smp-add-btn" onclick="smpFormToggle()" style="padding:9px 14px;border:none;border-radius:9px;background:var(--orange);color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">➕ Ajouter un sample</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button id="smp-web-btn" onclick="smpPageWeb()" title="Page web de tous les samples, consultable sans l'app" style="padding:9px 12px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">🌐 Page web</button>
+      <button id="smp-add-btn" onclick="smpFormToggle()" style="padding:9px 14px;border:none;border-radius:9px;background:var(--orange);color:white;font-size:12px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">➕ Ajouter un sample</button>
+    </div>
+  </div>
+  <div id="smp-web" style="display:none;background:var(--surface2);border:1px solid var(--border);border-left:4px solid var(--orange);border-radius:12px;padding:12px 14px;margin-bottom:12px">
+    <div style="font-size:13px;font-weight:700;margin-bottom:3px">🌐 Page web des samples</div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.45;margin-bottom:9px">Tous les samples avec leurs infos et leurs photos, à jour à chaque ouverture. Lecture seule. Toute personne qui a ce lien peut la voir, sans l'app.</div>
+    <input id="smp-web-lien" readonly onclick="this.select()" style="width:100%;padding:9px 10px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;font-family:monospace;margin-bottom:9px"/>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a id="smp-web-ouvrir" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px;border-radius:9px;background:var(--orange);color:#fff;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap">Ouvrir</a>
+      <button onclick="smpPageWebCopier(this)" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">📋 Copier le lien</button>
+      <button id="smp-web-partager" onclick="smpPageWebPartager()" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:13px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap">📤 Partager</button>
+    </div>
   </div>
   <div id="smp-form" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
     <input id="smp-ref" placeholder="Référence (ex : TLE014-T2)" oninput="smpRefCheck()" onkeydown="if(event.key==='Enter')smpCreer()" autocomplete="off" spellcheck="false" style="width:100%;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:9px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;outline:none;margin-bottom:6px;text-transform:uppercase"/>
@@ -1832,6 +1845,31 @@ window.smpCreer = function() {
 };
 const SMP_OUVERTS = {};
 function smpLocLabel(d) { return locLabel(d || {}); }
+// 🌐 Page web des samples : le serveur donne le lien (il contient un jeton secret) à l'app connectée
+window.smpPageWeb = async function() {
+  const zone = document.getElementById('smp-web'), b = document.getElementById('smp-web-btn');
+  if (zone.style.display !== 'none') { zone.style.display = 'none'; return; }
+  const t0 = b.textContent; b.textContent = '⏳'; b.disabled = true;
+  try {
+    const r = await fetch('https://flaudis-server-production.up.railway.app/samples-lien', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (await fbJeton()) }, body: '{}' });
+    const d = await r.json();
+    if (!r.ok || !d.url) throw new Error(d.error || ('erreur ' + r.status));
+    document.getElementById('smp-web-lien').value = d.url;
+    document.getElementById('smp-web-ouvrir').href = d.url;
+    document.getElementById('smp-web-partager').style.display = navigator.share ? '' : 'none';
+    zone.style.display = 'block';
+  } catch (e) { alert('Page web indisponible : ' + (e.message || e)); }
+  b.textContent = t0; b.disabled = false;
+};
+window.smpPageWebCopier = async function(btn) {
+  const inp = document.getElementById('smp-web-lien');
+  try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); try { document.execCommand('copy'); } catch (e2) {} }
+  const t0 = btn.textContent; btn.textContent = '✓ Copié'; setTimeout(() => { btn.textContent = t0; }, 1500);
+};
+window.smpPageWebPartager = function() {
+  const u = document.getElementById('smp-web-lien').value;
+  if (navigator.share) navigator.share({ title: 'Samples Flaudis', url: u }).catch(() => {});
+};
 function renderSamples() {
   const zone = document.getElementById('smp-liste');
   if (!zone) return;
@@ -1865,12 +1903,12 @@ function renderSamples() {
         '<div class="notice-icon" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)">🏷</div>' +
         '<div class="notice-info"><div class="notice-ref">' + highlight(escB(d.ref), q) + '</div>' +
           '<div class="notice-name">' + (n ? (n.label && n.label !== n.ref ? highlight(escB(n.label), q) : 'Notice ' + escB(n.ref)) : '<span style="opacity:.7">sans notice</span>') + '</div>' +
-        '<div class="card-badges" style="justify-content:flex-start;margin:5px 0 0;max-width:none">' +
+        '</div><div class="card-badges">' +
           (ls ? '<span class="mini-badge mb-loc">📍 ' + escB(ls) + '</span>' : '') +
           '<span class="mini-badge" style="background:rgba(14,165,233,0.18);color:#7dd3fc;border:1px solid rgba(14,165,233,0.35)">🏷 ×' + qte + '</span>' +
           (d.note ? '<span class="mini-badge" style="background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3)" title="' + escB(d.note) + '">📝</span>' : '') +
           (nbPh ? '<span class="mini-badge" style="background:rgba(167,139,250,0.15);color:#c4b5fd;border:1px solid rgba(167,139,250,0.35)">📷 ' + nbPh + '</span>' : '') +
-        '</div></div>' +
+        '</div>' +
         (n ? '<a href="' + escB(n.githubUrl) + '" target="_blank" onclick="event.stopPropagation()" style="background:var(--orange);color:white;font-size:11px;font-weight:700;padding:6px 10px;border-radius:8px;text-decoration:none;flex-shrink:0">Notice</a>' : '') +
       '</div>' +
       '<div class="detail-panel" id="panel-' + key + '"' + (SMP_OUVERTS[key] ? ' style="display:block"' : '') + '>' +
@@ -2278,7 +2316,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-09-a';
+const ENTREPOT_VERSION = '2026-12-09-b';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
