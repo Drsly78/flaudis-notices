@@ -339,7 +339,7 @@
     anu: { enseigne: store.get('savEnseigne') === 'its' ? 'its' : 'u', q: '', res: null },
     env: { iso: '', q: '', d: null }, trm: { q: '', d: null }, hist: { q: '', items: null, fin: true },
     board: { d: null, periode: '30', mois: {} }, bilan: { ref: '', mois: 12, d: null } };
-  const ONGLETS = [['recherche', '🔎 Recherche'], ['attente', '⏳ En attente'], ['envois', '🚚 Envois'], ['board', '📈 Board'], ['bilan', '📊 Bilan produit'], ['conteneurs', '📦 Conteneurs'], ['historique', '📜 Historique'], ['annuaire', '📒 Annuaire']];
+  const ONGLETS = [['recherche', '🔎 Recherche'], ['attente', '⏳ En attente'], ['envois', '🚚 Envois'], ['bilan', '📊 Bilan produit'], ['conteneurs', '📦 Conteneurs'], ['historique', '📜 Historique'], ['annuaire', '📒 Annuaire'], ['board', '📈 Board']];
   const corps = h => { $('#sv-corps').innerHTML = h; };
   const charge = () => corps(vide('⏳', 'Chargement…'));
   const erreur = e => { if (e.message !== 'code') corps(vide('⚠️', esc(e.message || 'Erreur') + '<br><button class="sv-encore" data-refaire="1" style="max-width:220px;margin:14px auto 0">Réessayer</button>')); };
