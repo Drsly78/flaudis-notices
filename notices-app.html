@@ -101,6 +101,8 @@
   #entrepot-bar .eb-tabs button.on{background:var(--orange);color:#fff;}
   #sec-notices header{top:var(--topbar-h);}
   #sec-notices[hidden],#sec-prepa[hidden],#sec-prepa [hidden]{display:none !important;}
+  #entrepot-bar .eb-tabs button[hidden]{display:none;}
+  @media (max-width:520px){ #entrepot-bar.avec-sav{padding:0 10px;} #entrepot-bar.avec-sav .eb-logo{display:none;} #entrepot-bar.avec-sav .eb-tabs{margin-left:0;flex:1;} #entrepot-bar.avec-sav .eb-tabs button{flex:1;padding:8px 6px;} }
   @media (max-width:520px){ #entrepot-bar .eb-logo span{display:none;} #entrepot-bar .eb-tabs button{padding:8px 10px;} }
 
   /* ══ Section Prépa SAV (tout est préfixé #sec-prepa : rien ne touche aux notices) ══ */
@@ -467,6 +469,7 @@
   <div class="eb-tabs">
     <button data-sec="notices" class="on">📄 Notices</button>
     <button data-sec="prepa">📦 Prépa SAV</button>
+    <button data-sec="sav" id="eb-sav" hidden>🧾 SAV</button>
   </div>
 </div>
 
@@ -538,6 +541,9 @@
   <div id="smp-liste"></div>
 </div>
 </div><!-- /sec-notices -->
+
+<!-- 🧾 Espace SAV (consultation seule) : contenu et style dans sav-mobile.js, chargé seulement si on l'ouvre -->
+<div id="sec-sav" hidden></div>
 
 <div id="sec-prepa" hidden>
   <div id="pp-login" class="pp-login" hidden>
@@ -2333,7 +2339,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-10-a';
+const ENTREPOT_VERSION = '2026-12-14-a';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
@@ -2360,19 +2366,30 @@ const ENTREPOT_VERSION = '2026-12-10-a';
   const lire = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const ecrire = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   function montrerSection(nom) {
-    if (nom !== 'prepa') nom = 'notices';
+    if (nom !== 'prepa' && nom !== 'sav') nom = 'notices';
     document.getElementById('sec-notices').hidden = nom !== 'notices';
     document.getElementById('sec-prepa').hidden = nom !== 'prepa';
+    document.getElementById('sec-sav').hidden = nom !== 'sav';
+    if (nom === 'sav') { document.getElementById('eb-sav').hidden = false; document.getElementById('entrepot-bar').classList.add('avec-sav'); ecrire('entrepotSav', '1'); }
     document.querySelectorAll('#entrepot-bar [data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === nom));
     ecrire('entrepotSection', nom);
-    try { history.replaceState(null, '', nom === 'prepa' ? '#prepa' : location.pathname + location.search); } catch (e) {}
+    try { history.replaceState(null, '', nom === 'prepa' ? '#prepa' : nom === 'sav' ? '#sav' : location.pathname + location.search); } catch (e) {}
     if (nom === 'prepa' && window.prepaDemarrer) window.prepaDemarrer();
+    if (nom === 'sav') {   // l'espace SAV vit dans son propre fichier, chargé à la première ouverture
+      if (window.savDemarrer) window.savDemarrer();
+      else if (!document.getElementById('sav-mobile-js')) { const sc = document.createElement('script'); sc.id = 'sav-mobile-js'; sc.src = 'sav-mobile.js?v=' + encodeURIComponent(ENTREPOT_VERSION); document.body.appendChild(sc); }
+    }
     window.scrollTo(0, 0);
   }
   window.entrepotSection = montrerSection;
   document.querySelectorAll('#entrepot-bar [data-sec]').forEach(b => b.addEventListener('click', () => montrerSection(b.dataset.sec)));
-  const voulu = /prepa/i.test(location.hash) ? 'prepa' : (/notices/i.test(location.hash) ? 'notices' : (lire('entrepotSection') || 'notices'));
-  if (voulu === 'prepa') setTimeout(() => montrerSection('prepa'), 0); else montrerSection('notices');
+  // Un lien …#sav ou …#prepa ouvert alors que l'app est déjà à l'écran
+  window.addEventListener('hashchange', () => { if (/#sav/i.test(location.hash)) montrerSection('sav'); else if (/#prepa/i.test(location.hash)) montrerSection('prepa'); });
+  // L'onglet SAV n'apparaît que sur un téléphone où on a ouvert une fois le lien …#sav (les préparateurs ne le voient pas)
+  if (lire('entrepotSav') === '1') { document.getElementById('eb-sav').hidden = false; document.getElementById('entrepot-bar').classList.add('avec-sav'); }
+  const voulu = /#sav/i.test(location.hash) ? 'sav' : /prepa/i.test(location.hash) ? 'prepa' : (/notices/i.test(location.hash) ? 'notices' : (lire('entrepotSection') || 'notices'));
+  if (voulu === 'sav' && lire('entrepotSav') !== '1' && !/#sav/i.test(location.hash)) montrerSection('notices');
+  else if (voulu === 'prepa' || voulu === 'sav') setTimeout(() => montrerSection(voulu), 0); else montrerSection('notices');
 })();
 
 // ══ 📦 PRÉPA SAV : dossiers « envoi pièce » (serveur Railway, code d'accès à part) ══
