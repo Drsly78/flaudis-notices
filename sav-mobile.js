@@ -95,6 +95,34 @@
   #sec-sav .sv-hist .h{font-family:var(--sv-mono);font-size:12px;color:var(--muted);padding-top:2px;flex:0 0 auto;}
   #sec-sav .sv-hist .t{font-size:13.5px;overflow-wrap:anywhere;} #sec-sav .sv-hist .t small{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--c,#94a3b8);margin-bottom:2px;}
   #sec-sav .sv-encore{display:block;width:100%;margin:12px 0;padding:13px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;font-size:14px;cursor:pointer;}
+  #sec-sav .sv-kv a{font-size:12px;background:var(--surface2);border:1px solid rgba(232,97,26,.45);border-radius:8px;padding:5px 8px;color:#ffb37f;line-height:1.2;text-decoration:none;font-family:var(--sv-mono);}
+  #sec-sav .sv-kv a em{font-style:normal;color:var(--muted);font-size:10.5px;display:block;margin-bottom:1px;font-family:'DM Sans',sans-serif;}
+  #sec-sav .sv-ligne a{font-size:12.5px;font-weight:700;color:inherit;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px 10px;text-decoration:none;white-space:nowrap;}
+  #sec-sav .sv-ligne .sv-fin{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+  #sec-sav .sv-ligne .sv-fin button{margin-left:0;}
+  #sec-sav .sv-bloc{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+  #sec-sav .sv-bloc h3{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+  #sec-sav .sv-chiffres{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+  #sec-sav .sv-chiffre{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;border-top:3px solid var(--c,var(--border));}
+  #sec-sav .sv-chiffre b{display:block;font-size:27px;font-weight:800;line-height:1.1;color:var(--c,var(--text));}
+  #sec-sav .sv-chiffre span{font-size:12px;color:var(--muted);}
+  #sec-sav .sv-barres{display:flex;align-items:flex-end;gap:5px;height:118px;}
+  #sec-sav .sv-barres .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;cursor:pointer;border-radius:6px;padding:2px 0;}
+  #sec-sav .sv-barres .m.on{background:var(--surface2);}
+  #sec-sav .sv-barres .m .b{display:flex;align-items:flex-end;gap:2px;height:92px;}
+  #sec-sav .sv-barres .m .b i{display:block;width:8px;border-radius:3px 3px 0 0;min-height:2px;}
+  #sec-sav .sv-barres .m small{font-size:9px;color:var(--muted);white-space:nowrap;}
+  #sec-sav .sv-legende{display:flex;gap:14px;margin-top:10px;font-size:11.5px;color:var(--muted);flex-wrap:wrap;}
+  #sec-sav .sv-legende i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;}
+  #sec-sav .sv-detail-mois{margin-top:10px;font-size:13px;background:var(--surface2);border-radius:9px;padding:9px 11px;}
+  #sec-sav .sv-top{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:8px 10px;align-items:center;font-size:13.5px;}
+  #sec-sav .sv-top .n{overflow-wrap:anywhere;} #sec-sav .sv-top button.n{background:none;border:0;color:var(--text);text-align:left;padding:0;font-size:13.5px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px;}
+  #sec-sav .sv-top .j{height:8px;background:var(--border);border-radius:5px;overflow:hidden;} #sec-sav .sv-top .j i{display:block;height:100%;background:var(--c,var(--orange));border-radius:5px;}
+  #sec-sav .sv-top b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  #sec-sav .sv-mini{display:flex;background:var(--surface2);border-radius:8px;padding:2px;gap:2px;}
+  #sec-sav .sv-mini button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:700;padding:5px 9px;border-radius:6px;cursor:pointer;text-transform:none;letter-spacing:0;}
+  #sec-sav .sv-mini button.on{background:var(--orange);color:#fff;}
+  #sec-sav .sv-part{display:flex;height:12px;border-radius:7px;overflow:hidden;background:var(--border);margin:4px 0 8px;} #sec-sav .sv-part i{display:block;height:100%;}
   #sec-sav .sv-pied{text-align:center;color:#5f5f5f;font-size:11.5px;margin:22px 0 0;}
   #sec-sav .sv-pied button{background:none;border:0;color:#7a7a7a;text-decoration:underline;cursor:pointer;font-size:11.5px;}
   .sv-toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:#111;font-weight:700;font-size:13px;padding:10px 16px;border-radius:999px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.5);font-family:'DM Sans',sans-serif;}
@@ -179,8 +207,19 @@
   const kv = (lib, val, copie) => !val ? '' : copie
     ? '<button data-copie="' + esc(val) + '"><em>' + esc(lib) + '</em>' + esc(val) + '</button>'
     : '<span><em>' + esc(lib) + '</em>' + esc(val) + '</span>';
-  const suivi = (date, tracking, transporteur) => !tracking ? '' :
-    '<div class="sv-ligne">🚚 Expédié' + (date ? ' le ' + esc(dateFr(date)) : '') + (transporteur ? ' · ' + esc(transporteur) : '') + '<button data-copie="' + esc(tracking) + '">' + esc(tracking) + '</button></div>';
+  function lienSuivi(numero) {
+    const n = String(numero || '').replace(/\s/g, '');
+    if (/^\d{13,14}$/.test(n)) return ['DPD', 'https://trace.dpd.fr/fr/trace/' + n];
+    if (/^\d{8}$/.test(n)) return ['DSV', 'https://mydsv.dsv.com/app/tracking-public?refNumber=' + n + '&refType=WaybillNo'];
+    if (/^(?=[0-9A-Z]*[A-Z])[0-9A-Z]{8}$/i.test(n)) return ['GLS', 'https://gls-group.eu/FR/fr/suivi-colis?match=' + n.toUpperCase()];
+    return null;
+  }
+  const suivi = (date, tracking, transporteur) => { if (!tracking) return '';
+    const l = lienSuivi(tracking), tr = transporteur || (l && l[0]) || '';
+    return '<div class="sv-ligne"><span>🚚 Expédié' + (date ? ' le ' + esc(dateFr(date)) : '') + (tr ? ' · ' + esc(tr) : '') + '</span><span class="sv-fin">' +
+      '<button data-copie="' + esc(tracking) + '">' + esc(tracking) + '</button>' + (l ? '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">📍 Où est le colis</a>' : '') + '</span></div>'; };
+  // Numéro de dossier qui ouvre le dossier sur Revers.io quand on a son lien (sinon il se copie)
+  const kvDossier = (numero, url) => !numero ? '' : url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener"><em>Dossier · ouvrir ↗</em>' + esc(numero) + '</a>' : kv('Dossier', numero, true);
   const lien = (url, texte, classe) => url ? '<a' + (classe ? ' class="' + classe + '"' : '') + ' href="' + esc(url) + '" target="_blank" rel="noopener">' + texte + '</a>' : '';
   const vide = (icone, texte) => '<div class="sv-vide"><span class="ic">' + icone + '</span>' + texte + '</div>';
   const champ = (id, placeholder, valeur) => '<div class="sv-champ"><input id="' + id + '" type="search" inputmode="search" placeholder="' + esc(placeholder) + '" value="' + esc(valeur || '') + '" autocomplete="off" autocorrect="off" spellcheck="false"/></div>';
@@ -242,8 +281,8 @@
     return '<div class="sv-carte" style="--c:' + (its ? COUL.its : COUL.u) + '">' +
     tete(its ? 'INTERSPORT' : (x.enseigne || 'U'), its ? 'its' : 'u', esc(x.magasin || '—')) +
     '<div class="sv-ref">' + esc(x.ref || '') + '</div>' + (x.piece ? '<div class="sv-txt">' + esc(x.piece) + '</div>' : '') +
-    '<div class="sv-kv">' + kv('Dossier', x.usv, true) + kv('FLA', x.fla, true) + kv('N° interne', x.numero, true) + '</div>' +
-    suivi('', x.tracking, x.transporteur) + (x.revers_url ? '<div class="sv-liens">' + lien(x.revers_url, 'Ouvrir sur Revers.io ↗') + '</div>' : '') + '</div>'; };
+    '<div class="sv-kv">' + kvDossier(x.usv, x.revers_url) + kv('FLA', x.fla, true) + kv('N° interne', x.numero, true) + '</div>' +
+    suivi('', x.tracking, x.transporteur) + '</div>'; };
   const carteConteneur = (k, q) => { const pcs = (k.produits || []).reduce((n, p) => n + (parseInt(p.qte) || 0), 0);
     const trouve = q ? (k.produits || []).filter(p => sansAccent(p.ref).includes(q)) : [];
     return '<div class="sv-carte" style="--c:#f59e0b">' +
@@ -255,13 +294,52 @@
     ((k.produits || []).length ? '<details class="sv-plus"><summary>Voir les ' + k.produits.length + ' référence' + (k.produits.length > 1 ? 's' : '') + '</summary><div class="sv-refs">' + k.produits.map(p => '<b>' + esc(p.ref) + '</b><span>× ' + esc(p.qte) + '</span>').join('') + '</div></details>' : '') + '</div>'; };
   const HIST = { u: ['SYSTÈME U', '#ef4444'], its: ['INTERSPORT', '#a78bfa'], prepa: ['PRÉPA', '#22c55e'], expe: ['EXPÉDITION', '#60a5fa'], trm: ['CONTENEUR', '#f59e0b'], rapport: ['RAPPORT', '#94a3b8'] };
 
+  // ── graphiques simples ──
+  const pct = (n, t) => t ? Math.round(n / t * 100) + ' %' : '—';
+  const euros = n => (n || 0).toLocaleString('fr-FR') + ' €';
+  const chiffre = (valeur, libelle, couleur) => '<div class="sv-chiffre"' + (couleur ? ' style="--c:' + couleur + '"' : '') + '><b>' + esc(valeur) + '</b><span>' + libelle + '</span></div>';
+  // Classement en barres ; « action » rend le nom cliquable (ouvre le bilan du produit ou les dossiers du magasin)
+  function top(rows, action, couleur) {
+    if (!rows || !rows.length) return '<div style="color:var(--muted);font-size:13px">Pas encore de données</div>';
+    const max = Math.max(1, ...rows.map(x => parseInt(x.n) || 0));
+    return '<div class="sv-top"' + (couleur ? ' style="--c:' + couleur + '"' : '') + '>' + rows.map(x => {
+      const nom = x.nom != null ? x.nom : x.ref;
+      return (action ? '<button class="n" data-va="' + action + '" data-q="' + esc(nom) + '">' + esc(nom) + '</button>' : '<span class="n">' + esc(nom) + '</span>') +
+        '<span class="j"><i style="width:' + Math.round((parseInt(x.n) || 0) / max * 100) + '%"></i></span><b>' + esc(x.n) + (x.plus ? ' <span style="color:var(--muted);font-weight:500;font-size:11.5px">' + esc(x.plus) + '</span>' : '') + '</b>'; }).join('') + '</div>';
+  }
+  // Barres par mois (deux séries). On touche un mois pour lire ses chiffres.
+  function barres(cle, rows, k1, k2, c1, c2, l1, l2, eur) {
+    if (!rows || !rows.length) return '<div style="color:var(--muted);font-size:13px">Pas encore de données</div>';
+    const max = Math.max(1, ...rows.map(x => Math.max(parseInt(x[k1]) || 0, k2 ? (parseInt(x[k2]) || 0) : 0)));
+    const choisi = ETAT.board.mois[cle] != null ? ETAT.board.mois[cle] : rows.length - 1, x = rows[choisi] || rows[rows.length - 1];
+    return '<div class="sv-barres">' + rows.map((r, i) => '<div class="m' + (i === choisi ? ' on' : '') + '" data-mois="' + cle + '" data-i="' + i + '"><div class="b"><i style="height:' + Math.round((parseInt(r[k1]) || 0) / max * 90) + 'px;background:' + c1 + '"></i>' +
+      (k2 ? '<i style="height:' + Math.round((parseInt(r[k2]) || 0) / max * 90) + 'px;background:' + c2 + '"></i>' : '') + '</div><small' + (rows.length > 8 && (rows.length - 1 - i) % 2 ? ' style="visibility:hidden"' : '') + '>' + esc(String(r.mois).replace(/^(\d{4})-(\d{2})$/, '$2/$1').replace(/\/20(\d\d)$/, '/$1')) + '</small></div>').join('') + '</div>' +
+      '<div class="sv-legende"><span><i style="background:' + c1 + '"></i>' + l1 + '</span>' + (k2 ? '<span><i style="background:' + c2 + '"></i>' + l2 + '</span>' : '') + '</div>' +
+      '<div class="sv-detail-mois"><b>' + esc(x.mois) + '</b> — ' + esc(x[k1]) + ' ' + l1.toLowerCase() + (k2 ? ' · ' + esc(x[k2]) + ' ' + l2.toLowerCase() : '') + (eur && eur[x.mois] != null ? ' · ' + euros(eur[x.mois]) + ' remboursés' : '') + '</div>';
+  }
+  const compter = (items, cle) => { const m = new Map(); items.forEach(x => { const k = String(cle(x) || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]).map(e => ({ nom: e[0], n: e[1] })); };
+  // Analyse des dossiers trouvés par la recherche : répartition des décisions, références et pièces qui reviennent
+  function analyse(res, its, total) {
+    if (res.length < 3) return '';
+    const dec = compter(res, r => { const d = sansAccent(r.decision).replace(/_/g, ' '); return /rembours|avoir/.test(d) ? (its ? 'Avoirs' : 'Remboursements') : /envoi|remplacement/.test(d) ? (its ? 'Remplacements' : 'Envois de pièce') : /renvoi/.test(d) ? 'Demandes de renvoi' : /retour/.test(d) ? 'Retours en l\'état' : d ? 'Autres' : 'À traiter'; });
+    const coul = { 'Remboursements': '#22c55e', 'Avoirs': '#22c55e', 'Envois de pièce': '#e8611a', 'Remplacements': '#e8611a', 'Demandes de renvoi': '#facc15', 'Retours en l\'état': '#60a5fa' };
+    const refs = compter(res, r => its ? r.reference : r.ref_produit).slice(0, 6);
+    const pieces = compter(res, r => String(its ? r.pannes : r.piece || '').toUpperCase().replace(/\s+X\s*\d+$/, '')).slice(0, 6);
+    return '<details class="sv-bloc" style="padding:12px 14px"><summary style="cursor:pointer;font-weight:700;font-size:14px;list-style:none">📊 Analyse de ces ' + res.length + ' dossiers' + (total > res.length ? ' (les plus récents)' : '') + '</summary>' +
+      '<div class="sv-part" style="margin-top:12px">' + dec.map(d => '<i style="width:' + (d.n / res.length * 100) + '%;background:' + (coul[d.nom] || '#94a3b8') + '"></i>').join('') + '</div>' +
+      '<div class="sv-legende" style="margin:0 0 14px">' + dec.map(d => '<span><i style="background:' + (coul[d.nom] || '#94a3b8') + '"></i>' + esc(d.nom) + ' <b style="color:var(--text)">' + d.n + '</b> (' + pct(d.n, res.length) + ')</span>').join('') + '</div>' +
+      '<h3 style="margin-bottom:8px">Références qui reviennent</h3>' + top(refs, its ? '' : 'bilan') +
+      (pieces.length ? '<h3 style="margin:16px 0 8px">' + (its ? 'Pannes déclarées' : 'Pièces demandées') + '</h3>' + top(pieces, '', '#60a5fa') : '') + '</details>';
+  }
+
   // ── état et écrans ──
   const ETAT = { onglet: store.get('savOnglet') || 'recherche', montre: {}, seq: 0,
     rech: { univers: store.get('savUnivers') === 'its' ? 'its' : 'su', q: '', res: null, total: 0 },
     att: { quoi: store.get('savAttente') || 'renvois', q: '', d: null },
     anu: { enseigne: store.get('savEnseigne') === 'its' ? 'its' : 'u', q: '', res: null },
-    env: { iso: '', q: '', d: null }, trm: { q: '', d: null }, hist: { q: '', items: null, fin: true } };
-  const ONGLETS = [['recherche', '🔎 Recherche'], ['attente', '⏳ En attente'], ['annuaire', '📒 Annuaire'], ['envois', '🚚 Envois'], ['conteneurs', '📦 Conteneurs'], ['historique', '📜 Historique']];
+    env: { iso: '', q: '', d: null }, trm: { q: '', d: null }, hist: { q: '', items: null, fin: true },
+    board: { d: null, periode: '30', mois: {} }, bilan: { ref: '', mois: 12, d: null } };
+  const ONGLETS = [['recherche', '🔎 Recherche'], ['attente', '⏳ En attente'], ['envois', '🚚 Envois'], ['board', '📈 Board'], ['bilan', '📊 Bilan produit'], ['conteneurs', '📦 Conteneurs'], ['historique', '📜 Historique'], ['annuaire', '📒 Annuaire']];
   const corps = h => { $('#sv-corps').innerHTML = h; };
   const charge = () => corps(vide('⏳', 'Chargement…'));
   const erreur = e => { if (e.message !== 'code') corps(vide('⚠️', esc(e.message || 'Erreur') + '<br><button class="sv-encore" data-refaire="1" style="max-width:220px;margin:14px auto 0">Réessayer</button>')); };
@@ -292,7 +370,7 @@
         if (!e.res) return corps(vide('🔎', 'Tape une ville, un numéro de dossier, une référence ou une date.<br>Les accents et les majuscules ne comptent pas.'));
         if (!e.res.length) return corps(vide('🤷', 'Aucun dossier pour « ' + esc(e.q.trim()) + ' » chez ' + (e.univers === 'its' ? 'Intersport' : 'Système U') + '.'));
         corps('<div class="sv-info"><span><b>' + e.total + '</b> dossier' + (e.total > 1 ? 's' : '') + ' · du plus récent au plus ancien</span>' + (e.total > e.res.length ? '<span>' + e.res.length + ' affichables</span>' : '') + '</div>' +
-          liste(e.res, e.univers === 'its' ? carteIts : carteU, 'rech'));
+          analyse(e.res, e.univers === 'its', e.total) + liste(e.res, e.univers === 'its' ? carteIts : carteU, 'rech'));
       },
       ouvrir() { this.rendre(); }
     },
@@ -369,6 +447,66 @@
       },
       ouvrir() { if (ETAT.trm.d) this.rendre(); else this.charger(); }
     },
+    board: {
+      outils() { return ''; },
+      brancher() {},
+      async charger() { if (!ETAT.board.d) charge(); try { ETAT.board.d = await api('board'); if (ETAT.onglet === 'board') this.rendre(); } catch (err) { if (!ETAT.board.d) erreur(err); } },
+      rendre() {
+        const e = ETAT.board, d = e.d; if (!d) return;
+        const su30 = d.su_30j || { envois: 0, remb: 0 }, su12 = d.su_12m || { envois: 0, remb: 0 }, t30 = su30.envois + su30.remb, t12 = su12.envois + su12.remb;
+        const its12 = (d.its_12m || []).reduce((a, r) => a + (parseInt(r.n) || 0), 0), avoirs12 = parseInt(((d.its_12m || []).find(r => r.d === 'AVOIR') || { n: 0 }).n) || 0;
+        const eur = o => { const m = {}; ((o && o.mois) || []).forEach(x => { m[x.mois] = x.somme; }); return m; };
+        const p = e.periode, choix = '<span class="sv-mini" data-periode="1"><button data-v="30"' + (p === '30' ? ' class="on"' : '') + '>30 jours</button><button data-v="12"' + (p === '12' ? ' class="on"' : '') + '>1 an</button></span>';
+        const eu = d.euros || {};
+        corps(
+          '<div class="sv-groupe" style="margin-top:2px">Système U</div>' +
+          '<div class="sv-chiffres">' + chiffre(d.su_7j || 0, 'dossiers · 7 jours') + chiffre(t30, 'dossiers · 30 jours') +
+            chiffre(su30.envois, 'envois de pièce · 30 j (' + pct(su30.envois, t30) + ')', '#e8611a') + chiffre(su30.remb, 'remboursements · 30 j (' + pct(su30.remb, t30) + ')', '#22c55e') +
+            (eu.su ? chiffre(euros(eu.su.mois_courant), 'remboursés ce mois', '#22c55e') + chiffre(euros(eu.su.total), 'remboursés · 12 mois', '#22c55e') : '') + '</div>' +
+          '<div class="sv-info"><span>Sur 12 mois : <b>' + t12 + '</b> dossiers — ' + su12.envois + ' envois (' + pct(su12.envois, t12) + ') · ' + su12.remb + ' remboursements (' + pct(su12.remb, t12) + ')</span></div>' +
+          '<div class="sv-bloc"><h3>Envois et remboursements par mois</h3>' + barres('su', d.mois_su, 'envois', 'remb', '#e8611a', '#22c55e', 'Envois', 'Remboursements', eur(eu.su)) + '</div>' +
+          '<div class="sv-bloc"><h3>Produits les plus touchés' + choix + '</h3>' + top(p === '30' ? d.top_su_30 : d.top_su_12, 'bilan') + '</div>' +
+          '<div class="sv-bloc"><h3>Magasins qui déclarent le plus' + choix + '</h3>' + top(p === '30' ? d.mag_su_30 : d.mag_su_12, 'magasin-su', 'var(--sv-u)') + '</div>' +
+          '<div class="sv-groupe">Intersport</div>' +
+          '<div class="sv-chiffres">' + chiffre(d.its_7j || 0, 'dossiers · 7 jours') + chiffre(d.its_30j_total || 0, 'dossiers · 30 jours') +
+            chiffre(d.its_avoirs_mois || 0, 'avoirs · mois en cours', '#22c55e') + chiffre(avoirs12, 'avoirs · 12 mois (' + pct(avoirs12, its12) + ')', '#22c55e') +
+            (eu.its ? chiffre(euros(eu.its.mois_courant), 'remboursés ce mois', '#22c55e') + chiffre(euros(eu.its.total), 'remboursés · 12 mois', '#22c55e') : '') + '</div>' +
+          '<div class="sv-bloc"><h3>Avoirs et autres décisions par mois</h3>' + barres('its', d.mois_its, 'avoirs', 'autres', '#22c55e', '#a78bfa', 'Avoirs', 'Autres décisions', eur(eu.its)) + '</div>' +
+          '<div class="sv-bloc"><h3>Décisions · 30 jours</h3>' + top((d.its_30j || []).map(x => ({ nom: x.d, n: x.n, plus: pct(parseInt(x.n) || 0, d.its_30j_total) })), '', 'var(--sv-its)') + '</div>' +
+          '<div class="sv-bloc"><h3>Produits les plus touchés' + choix + '</h3>' + top(p === '30' ? d.top_its_30 : d.top_its_12, '', 'var(--sv-its)') + '</div>' +
+          '<div class="sv-bloc"><h3>Magasins qui déclarent le plus' + choix + '</h3>' + top(p === '30' ? d.mag_its_30 : d.mag_its_12, 'magasin-its', 'var(--sv-its)') + '</div>');
+      },
+      ouvrir() { if (ETAT.board.d) this.rendre(); this.charger(); }
+    },
+    bilan: {
+      outils() { const e = ETAT.bilan; return champ('sv-bil-ref', 'Référence du produit (ex. DF67620A)…', e.ref) + segment('sv-bil-seg', [['3', '3 mois'], ['6', '6 mois'], ['12', '12 mois'], ['0', 'Tout']], String(e.mois)); },
+      brancher() {
+        $('#sv-bil-ref').addEventListener('input', ev => { ETAT.bilan.ref = ev.target.value; plusTard(() => this.chercher(), 550); });
+        $('#sv-bil-seg').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; ETAT.bilan.mois = parseInt(b.dataset.v); dessiner(); if (ETAT.bilan.ref.trim().length >= 2) this.chercher(); });
+      },
+      async chercher() {
+        const e = ETAT.bilan, ref = e.ref.trim(), moi = ++ETAT.seq;
+        if (ref.length < 2) { e.d = null; return this.rendre(); }
+        charge();
+        try { const d = await api('bilan', { ref, mois: e.mois }); if (moi !== ETAT.seq) return; e.d = d; this.rendre(); }
+        catch (err) { if (moi === ETAT.seq) erreur(err); }
+      },
+      rendre() {
+        const e = ETAT.bilan, d = e.d;
+        if (!d) return corps(vide('📊', 'Tape une référence pour voir quelles pièces sont demandées, par quels magasins et à quel rythme.<br>Le début de la référence suffit : les variantes de couleur sont regroupées.'));
+        const per = e.mois ? 'sur ' + e.mois + ' mois' : 'depuis le début';
+        if (!d.total) return corps(vide('🤷', 'Aucun dossier Système U pour « ' + esc(e.ref.trim()) + ' » ' + per + '.'));
+        corps('<div class="sv-info"><span>Système U · ' + per + '</span>' + ((d.par_ref || []).length > 1 ? '<span>' + d.par_ref.length + ' variantes regroupées</span>' : '') + '</div>' +
+          '<div class="sv-chiffres">' + chiffre(d.total, 'dossiers') + chiffre(pct(d.remboursements, d.total), 'finissent en remboursement', '#22c55e') +
+            chiffre(d.envois, 'envois de pièce', '#e8611a') + chiffre(d.remboursements, 'remboursements', '#22c55e') + '</div>' +
+          '<div class="sv-bloc"><h3>Pièces les plus demandées</h3>' + top((d.top_pieces || []).map(x => ({ nom: x.piece, n: x.n })), '', '#60a5fa') + '</div>' +
+          '<div class="sv-bloc"><h3>Dossiers par mois</h3>' + barres('bilan', d.par_mois, 'n', '', '#e8611a', '', 'Dossiers', '') + '</div>' +
+          '<div class="sv-bloc"><h3>Magasins concernés</h3>' + top((d.par_magasin || []).map(x => ({ nom: x.ville, n: x.n, plus: x.envois + ' env. · ' + x.remboursements + ' remb.' })), 'magasin-su', 'var(--sv-u)') + '</div>' +
+          ((d.par_ref || []).length > 1 ? '<div class="sv-bloc"><h3>Par variante</h3>' + top(d.par_ref.map(x => ({ nom: x.ref, n: x.n })), '') + '</div>' : '') +
+          '<div class="sv-groupe">Derniers dossiers</div>' + (d.derniers || []).map(x => '<div class="sv-hist" style="--c:' + (/rembours/.test(String(x.decision)) ? '#22c55e' : '#e8611a') + '"><div class="h">' + esc(dateFr(x.date)) + '</div><div class="t"><small>' + esc(x.ville || '') + ' · ' + (/rembours/.test(String(x.decision)) ? 'REMBOURSEMENT' : 'ENVOI PIÈCE') + '</small>' + esc(x.piece || '—') + '</div></div>').join(''));
+      },
+      ouvrir() { this.rendre(); }
+    },
     historique: {
       outils() { return champ('sv-hist-q', 'Filtrer : ville, numéro, référence…', ETAT.hist.q); },
       brancher() { $('#sv-hist-q').addEventListener('input', ev => { ETAT.hist.q = ev.target.value; plusTard(() => this.charger(false), 420); }); },
@@ -412,6 +550,19 @@
     const plus = e.target.closest('[data-encore]');
     if (plus) { ETAT.montre[plus.dataset.encore] = (ETAT.montre[plus.dataset.encore] || PAR_PAGE) + PAR_PAGE; (ECRANS[ETAT.onglet] || ECRANS.recherche).rendre(); return; }
     if (e.target.closest('[data-plus-ancien]')) { ECRANS.historique.charger(true); return; }
+    const mois = e.target.closest('[data-mois]');
+    if (mois) { ETAT.board.mois[mois.dataset.mois] = parseInt(mois.dataset.i); const y = window.scrollY; (ECRANS[ETAT.onglet] || ECRANS.board).rendre(); window.scrollTo(0, y); return; }
+    const per = e.target.closest('[data-periode] button');
+    if (per) { ETAT.board.periode = per.dataset.v; const y = window.scrollY; ECRANS.board.rendre(); window.scrollTo(0, y); return; }
+    const va = e.target.closest('[data-va]');
+    if (va) {
+      const q = va.dataset.q, ou = va.dataset.va;
+      if (ou === 'bilan') { ETAT.onglet = 'bilan'; ETAT.bilan.ref = q; ETAT.bilan.d = null; }
+      else { ETAT.onglet = 'recherche'; ETAT.rech.univers = ou === 'magasin-its' ? 'its' : 'su'; ETAT.rech.q = q.replace(/^\d{2,3}\s+/, ''); ETAT.rech.res = null; }
+      store.set('savOnglet', ETAT.onglet); ETAT.seq++; dessiner(); window.scrollTo(0, 0);
+      (ETAT.onglet === 'bilan' ? ECRANS.bilan : ECRANS.recherche).chercher();
+      return;
+    }
     if (e.target.closest('[data-refaire]')) { const ec = ECRANS[ETAT.onglet]; (ec.chercher || ec.charger).call(ec); }
   });
 
