@@ -2339,7 +2339,7 @@ loadNotices();
 // ══════════════════════════════════════════════════════════════════
 // Version de la page : à changer à chaque publication. Les appareils qui ont
 // une ancienne version se rechargent seuls (sans attendre le cache du navigateur).
-const ENTREPOT_VERSION = '2026-12-14-a';
+const ENTREPOT_VERSION = '2026-12-14-b';
 (function () {
   if (!/^https?:/.test(location.protocol)) return;
   let enCours = false;
@@ -2385,6 +2385,9 @@ const ENTREPOT_VERSION = '2026-12-14-a';
   document.querySelectorAll('#entrepot-bar [data-sec]').forEach(b => b.addEventListener('click', () => montrerSection(b.dataset.sec)));
   // Un lien …#sav ou …#prepa ouvert alors que l'app est déjà à l'écran
   window.addEventListener('hashchange', () => { if (/#sav/i.test(location.hash)) montrerSection('sav'); else if (/#prepa/i.test(location.hash)) montrerSection('prepa'); });
+  // Sur l'app installée sur l'écran d'accueil, pas de barre d'adresse pour taper #sav : 5 touches rapides sur le logo FLAUDIS ouvrent l'espace SAV
+  (() => { let n = 0, t = 0; const logo = document.querySelector('#entrepot-bar .eb-logo'); if (!logo) return;
+    logo.addEventListener('click', () => { const m = Date.now(); n = m - t < 700 ? n + 1 : 1; t = m; if (n >= 5) { n = 0; montrerSection('sav'); } }); })();
   // L'onglet SAV n'apparaît que sur un téléphone où on a ouvert une fois le lien …#sav (les préparateurs ne le voient pas)
   if (lire('entrepotSav') === '1') { document.getElementById('eb-sav').hidden = false; document.getElementById('entrepot-bar').classList.add('avec-sav'); }
   const voulu = /#sav/i.test(location.hash) ? 'sav' : /prepa/i.test(location.hash) ? 'prepa' : (/notices/i.test(location.hash) ? 'notices' : (lire('entrepotSection') || 'notices'));
